@@ -183,10 +183,16 @@ simple_triggers = [
   # $g_coop_battle_connect_pending trigger below.
   (0,
    [
-    (eq, "$g_coop_battle_available", 1),
     (eq, "$g_coop_captive", 0),
     (key_clicked, key_b),
-    (jump_to_menu, "mnu_coop_join_battle"),
+    (neg|multiplayer_is_server),
+    (multiplayer_is_campaign),
+    (try_begin),
+      (eq, "$g_coop_battle_available", 1),
+      (jump_to_menu, "mnu_coop_join_battle"),
+    (else_try),
+      (display_message, "@No battle is currently under way."),
+    (try_end),
    ]),
 
   # Debug launcher: Ctrl + left click on the map moves the own party there.

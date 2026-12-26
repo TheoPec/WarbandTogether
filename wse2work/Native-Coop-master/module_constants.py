@@ -2455,3 +2455,128 @@ slot_scene_prop_smoke_effect_done                 = 2
 slot_scene_prop_number_of_agents_pushing          = 3
 slot_scene_prop_next_entry_point_id               = 4
 slot_scene_prop_belfry_platform_moved             = 5
+
+########################################################
+##  NATIVE CAMPAIGN PARITY EXTENSIONS ##################
+########################################################
+
+# Per-troop durable slots (safe unused range 170..209 on player/hero/lord troops;
+# trp_temp_troop snapshot range is a separate troop).
+slot_troop_coop_honor                 = 170
+slot_troop_coop_faction               = 171
+slot_troop_coop_merc_end_hour         = 172
+slot_troop_coop_vassal                = 173
+slot_troop_coop_book_item             = 174
+slot_troop_coop_book_progress         = 175
+slot_troop_coop_spouse                = 176
+slot_troop_coop_prisoner_recruit_hour = 177
+slot_troop_coop_guild_debt            = 178
+slot_troop_coop_lord_ransom_troop     = 179
+slot_troop_coop_lord_ransom_amount    = 180
+slot_troop_coop_kingdom_ruler         = 181
+slot_troop_coop_ent_base              = 182  # 182..203: 22 towns (town - towns_begin)
+slot_troop_coop_ent_end               = 204
+slot_troop_coop_camping               = 205
+slot_troop_coop_courtship_target      = 206
+slot_troop_coop_courtship_score       = 207
+slot_troop_coop_pending_lord_choice   = 208
+slot_troop_coop_healing_bonus_hour    = 209
+
+# Per-party / per-center coop parity slots (safe unused range 610..639).
+slot_party_coop_frozen_bhvr           = 610
+slot_party_coop_frozen_obj            = 611
+slot_party_coop_frozen_by_slot        = 612
+slot_party_coop_icon_memo             = 613
+slot_center_coop_owner_troop          = 614
+slot_center_coop_siege_ready_hour     = 615
+slot_center_coop_siege_attacker       = 616
+slot_center_coop_siege_type           = 617
+slot_party_coop_quest_target_owner    = 618
+slot_party_coop_cattle_owner_troop    = 619
+slot_center_coop_infested_by_bandits  = 620
+slot_party_coop_caravan_waiting       = 621
+
+# Per-player transient slot for pending loot / action cooldowns (74..85).
+slot_player_coop_last_loot_item       = 74
+slot_player_coop_last_loot_imod       = 75
+slot_player_coop_defeated_lord        = 76
+slot_player_coop_siege_wait_safe      = 77
+slot_player_coop_camp_state           = 78
+
+# ch49 ev 43 multiplexed campaign actions (coop_act_*)
+coop_act_sell_prisoners               = 1
+coop_act_recruit_prisoners            = 2
+coop_act_lord_ransom_answer           = 3
+coop_act_set_reading_book             = 4
+coop_act_rest_in_town                 = 5
+coop_act_tavern_buy_round             = 6
+coop_act_tavern_pay_traveller         = 7
+coop_act_give_poor_money              = 8
+coop_act_buy_enterprise               = 9
+coop_act_sell_enterprise              = 10
+coop_act_buy_cattle                   = 11
+coop_act_cattle_command               = 12
+coop_act_arena_reward                 = 13
+coop_act_tournament_reward            = 14
+coop_act_training_reward              = 15
+coop_act_join_merc                    = 16
+coop_act_swear_fealty                 = 17
+coop_act_renounce_oath                = 18
+coop_act_auto_resolve_battle          = 19
+coop_act_retreat_rearguard            = 20
+coop_act_surrender                    = 21
+coop_act_raid_village                 = 22
+coop_act_build_improvement            = 23
+coop_act_found_kingdom                = 24
+coop_act_lord_fate                    = 25
+coop_act_courtship_update             = 26
+coop_act_siege_prepare                = 27
+coop_act_claim_center                 = 28
+coop_act_join_ongoing_battle          = 29
+coop_act_demand_toll                  = 30
+coop_act_request_lord_quest           = 31
+coop_act_finish_lord_quest            = 32
+coop_act_village_recruit_elder        = 33
+coop_act_set_camping                  = 34
+coop_act_save_companion_gear          = 35
+coop_act_talk_caravan_cmd             = 36
+coop_act_enter_sneak                  = 37
+coop_act_request_reports              = 38
+coop_act_visit_town_prison            = 39
+
+# ch125 ev 67 multiplexed parity state kinds (coop_parity_sync_*)
+coop_parity_sync_honor                = 1
+coop_parity_sync_allegiance           = 2
+coop_parity_sync_book                 = 3
+coop_parity_sync_enterprise           = 4
+coop_parity_sync_lord_ransom          = 5
+coop_parity_sync_fief_owner           = 6
+coop_parity_sync_spouse               = 7
+coop_parity_sync_guild_debt           = 8
+coop_parity_sync_siege_camp           = 9
+coop_parity_sync_world_event          = 10
+coop_parity_sync_loot_item            = 11
+coop_parity_sync_lord_choice          = 12
+coop_parity_sync_camping              = 13
+coop_parity_sync_morale_info          = 14
+coop_parity_sync_message_feedback     = 15
+
+# Native town enterprise product IDs & build costs
+coop_ent_cost_mill                    = 1500
+coop_ent_cost_bakery                  = 2500
+coop_ent_cost_brewery                 = 2500
+coop_ent_cost_tannery                 = 8000
+coop_ent_cost_winery                  = 5000
+coop_ent_cost_oil_press               = 4500
+coop_ent_cost_ironworks               = 3500
+coop_ent_cost_linen_weavery           = 6000
+coop_ent_cost_wool_weavery            = 6000
+coop_ent_cost_dyeworks                = 10000
+
+# World event announcement kinds (coop_world_ev_*)
+coop_world_ev_war                     = 1
+coop_world_ev_peace                   = 2
+coop_world_ev_siege_start             = 3
+coop_world_ev_center_taken            = 4
+coop_world_ev_village_raided          = 5
+coop_world_ev_kingdom_founded         = 6

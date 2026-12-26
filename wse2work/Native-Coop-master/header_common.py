@@ -273,6 +273,9 @@ multiplayer_event_multiplayer_campaign_server_event_captivity_state = 64
 multiplayer_event_multiplayer_campaign_server_event_party_morale = 65
 # Item amount of one consumable slot (coop_send_slot_amount): int1 = slot, int2 = amount.
 multiplayer_event_multiplayer_campaign_server_event_inv_slot_amount = 66
+# Multiplexed parity state sync (server -> client):
+# int1 = coop_parity_sync_*, int2 = val1, int3 = val2.
+multiplayer_event_multiplayer_campaign_server_event_parity_state = 67
 
 #multiplayer campaign client events
 multiplayer_event_multiplayer_campaign_leave_encounter = 0
@@ -365,6 +368,13 @@ multiplayer_event_multiplayer_campaign_debug_declare_war = 40
 
 # Castle captivity: the player's answer to a ransom offer (a = 1 pay, 0 refuse).
 multiplayer_event_multiplayer_campaign_captivity_ransom_answer = 41
+
+# Native campaign parity: starting town selection after character creation (a = town party id).
+multiplayer_event_multiplayer_campaign_char_creation_town = 42
+
+# Native campaign parity: multiplexed validated campaign action
+# (a = coop_act_*, b = arg1, c = arg2).
+multiplayer_event_multiplayer_campaign_action = 43
 
 #multiplayer message types
 multiplayer_message_type_auto_team_balance_done      = 2
