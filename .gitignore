@@ -1,0 +1,5 @@
+.tools/
+build_out/
+__pycache__/
+*.pyc
+*.zip
