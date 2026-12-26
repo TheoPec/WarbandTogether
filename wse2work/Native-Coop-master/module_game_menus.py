@@ -14807,6 +14807,134 @@ game_menus = [
           (change_screen_return),
       ]),
 
+      # Native pre-battle tactical options (auto-resolve, rearguard retreat, surrender)
+      ("encounter_auto_resolve",
+      [
+          (gt, "$g_encountered_party", 0),
+          (neg|party_slot_eq, "$g_encountered_party", slot_party_type, spt_cattle_herd),
+      ],
+      "Order your troops to attack without you.",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_auto_resolve_battle, "$g_encountered_party", 0),
+          (assign, "$g_coop_encounter_done", 1),
+          (change_screen_return),
+      ]),
+
+      ("encounter_retreat_rearguard",
+      [
+          (gt, "$g_encountered_party", 0),
+          (neg|party_slot_eq, "$g_encountered_party", slot_party_type, spt_cattle_herd),
+      ],
+      "Leave some troops behind to cover your retreat.",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_retreat_rearguard, "$g_encountered_party", 0),
+          (assign, "$g_coop_encounter_done", 1),
+          (change_screen_return),
+      ]),
+
+      ("encounter_surrender",
+      [
+          (gt, "$g_encountered_party", 0),
+          (neg|party_slot_eq, "$g_encountered_party", slot_party_type, spt_cattle_herd),
+      ],
+      "Surrender.",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_surrender, "$g_encountered_party", 0),
+          (assign, "$g_coop_encounter_done", 1),
+          (change_screen_return),
+      ]),
+
+      # Join an ongoing multiplayer battle on the map
+      ("encounter_join_ongoing",
+      [
+          (gt, "$g_encountered_party", 0),
+          (eq, "$g_coop_battle_available", 1),
+      ],
+      "Join the battle already under way (Multiplayer).",
+      [
+          (jump_to_menu, "mnu_coop_join_battle"),
+      ]),
+
+      # Cattle herd native map encounter commands
+      ("encounter_cattle_drive",
+      [
+          (gt, "$g_encountered_party", 0),
+          (party_slot_eq, "$g_encountered_party", slot_party_type, spt_cattle_herd),
+      ],
+      "Drive the cattle onward.",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_cattle_command, "$g_encountered_party", 1),
+          (multiplayer_send_int_to_server, multiplayer_event_multiplayer_campaign_client_events, multiplayer_event_multiplayer_campaign_leave_encounter),
+          (assign, "$g_coop_encounter_done", 1),
+          (change_screen_return),
+      ]),
+
+      ("encounter_cattle_stop",
+      [
+          (gt, "$g_encountered_party", 0),
+          (party_slot_eq, "$g_encountered_party", slot_party_type, spt_cattle_herd),
+      ],
+      "Stop the herd here.",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_cattle_command, "$g_encountered_party", 0),
+          (multiplayer_send_int_to_server, multiplayer_event_multiplayer_campaign_client_events, multiplayer_event_multiplayer_campaign_leave_encounter),
+          (assign, "$g_coop_encounter_done", 1),
+          (change_screen_return),
+      ]),
+
+      ("encounter_cattle_slaughter",
+      [
+          (gt, "$g_encountered_party", 0),
+          (party_slot_eq, "$g_encountered_party", slot_party_type, spt_cattle_herd),
+      ],
+      "Slaughter some animals for meat.",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_cattle_command, "$g_encountered_party", 2),
+          (multiplayer_send_int_to_server, multiplayer_event_multiplayer_campaign_client_events, multiplayer_event_multiplayer_campaign_leave_encounter),
+          (assign, "$g_coop_encounter_done", 1),
+          (change_screen_return),
+      ]),
+
+      # Escorted caravan / neutral caravan map talk options
+      ("encounter_caravan_wait",
+      [
+          (gt, "$g_encountered_party", 0),
+          (party_slot_eq, "$g_encountered_party", slot_party_type, spt_kingdom_caravan),
+      ],
+      "Tell the caravan to wait here.",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_talk_caravan_cmd, "$g_encountered_party", 0),
+          (multiplayer_send_int_to_server, multiplayer_event_multiplayer_campaign_client_events, multiplayer_event_multiplayer_campaign_leave_encounter),
+          (assign, "$g_coop_encounter_done", 1),
+          (change_screen_return),
+      ]),
+
+      ("encounter_caravan_follow",
+      [
+          (gt, "$g_encountered_party", 0),
+          (party_slot_eq, "$g_encountered_party", slot_party_type, spt_kingdom_caravan),
+      ],
+      "Tell the caravan to follow you.",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_talk_caravan_cmd, "$g_encountered_party", 1),
+          (multiplayer_send_int_to_server, multiplayer_event_multiplayer_campaign_client_events, multiplayer_event_multiplayer_campaign_leave_encounter),
+          (assign, "$g_coop_encounter_done", 1),
+          (change_screen_return),
+      ]),
+
+      ("encounter_caravan_toll",
+      [
+          (gt, "$g_encountered_party", 0),
+          (party_slot_eq, "$g_encountered_party", slot_party_type, spt_kingdom_caravan),
+      ],
+      "Demand a toll (150 denars).",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_demand_toll, "$g_encountered_party", 0),
+          (multiplayer_send_int_to_server, multiplayer_event_multiplayer_campaign_client_events, multiplayer_event_multiplayer_campaign_leave_encounter),
+          (assign, "$g_coop_encounter_done", 1),
+          (change_screen_return),
+      ]),
+
       ("encounter_leave",
       [
       ],
