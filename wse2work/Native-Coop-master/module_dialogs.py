@@ -1815,7 +1815,13 @@ dialogs = [
    "Let us keep going, {reg65?my lady:sir}.", "close_window",[]],
 
 
-  [anyone,"do_member_trade", [], "Anything else?", "member_talk",[]],
+  [anyone,"do_member_trade", [], "Anything else?", "member_talk",[
+      (try_begin),
+        (this_or_next|eq, "$g_coop_in_local_visit", 1),
+        (game_in_multiplayer_mode),
+        (call_script, "script_coop_client_emit_action", coop_act_save_companion_gear, "$g_talk_troop", 0),
+      (try_end),
+  ]],
 
   [anyone,"member_pretalk", [], "Anything else?", "member_talk",[]],
 
@@ -1850,7 +1856,13 @@ dialogs = [
       (change_screen_equip_other),
       ]],
 
-  [anyone,"do_member_trade", [], "Anything else?", "member_talk",[]],
+  [anyone,"do_member_trade", [], "Anything else?", "member_talk",[
+      (try_begin),
+        (this_or_next|eq, "$g_coop_in_local_visit", 1),
+        (game_in_multiplayer_mode),
+        (call_script, "script_coop_client_emit_action", coop_act_save_companion_gear, "$g_talk_troop", 0),
+      (try_end),
+  ]],
 
   [anyone|plyr,"member_talk", [], "What can you tell me about your skills?", "view_member_char_requested",[]],
   [anyone,"view_member_char_requested", [], "All right, let me tell you...", "do_member_view_char",[(change_screen_view_character)]],
@@ -19950,7 +19962,8 @@ I suppose there are plenty of bounty hunters around to get the job done . . .", 
 
   [anyone|plyr,"tavernkeeper_buy_drinks_2",
    [
-        (store_troop_gold, ":gold", "trp_player"),
+        (call_script, "script_coop_my_troop"),
+        (store_troop_gold, ":gold", reg0),
         (ge, ":gold", "$temp"),
         (str_store_party_name, s10, "$current_town"),
     ], "Let everyone know of the generosity of {playername} to the people of {s10}.", "tavernkeeper_buy_drinks_end",[
@@ -19960,8 +19973,15 @@ I suppose there are plenty of bounty hunters around to get the job done . . .", 
   [anyone,"tavernkeeper_buy_drinks_end",
    [], "Don't worry {sir/madam}. Your name will be cheered and toasted here all night.", "tavernkeeper_pretalk",
    [
-       (troop_remove_gold, "trp_player", "$temp"),
-       (call_script, "script_change_player_relation_with_center", "$current_town", 1),
+       (call_script, "script_coop_my_troop"),
+       (troop_remove_gold, reg0, "$temp"),
+       (try_begin),
+         (this_or_next|eq, "$g_coop_in_local_visit", 1),
+         (game_in_multiplayer_mode),
+         (call_script, "script_coop_client_emit_action", coop_act_tavern_buy_round, "$current_town", 0),
+       (else_try),
+         (call_script, "script_change_player_relation_with_center", "$current_town", 1),
+       (try_end),
        (store_current_hours,":cur_hours"),
        (assign, "$buy_drinks_last_time", ":cur_hours"),
        ]],
@@ -20212,7 +20232,15 @@ I suppose there are plenty of bounty hunters around to get the job done . . .", 
   [anyone|plyr,"ransom_broker_talk",[], "Not this time. Good-bye.", "close_window",[]],
   [anyone,"ransom_broker_sell_prisoners", [],
   "Let me see what you have...", "ransom_broker_sell_prisoners_2",
-   [[change_screen_trade_prisoners]]],
+   [
+     (try_begin),
+       (this_or_next|eq, "$g_coop_in_local_visit", 1),
+       (game_in_multiplayer_mode),
+       (call_script, "script_coop_client_emit_action", coop_act_sell_prisoners, "$current_town", 0),
+     (else_try),
+       (change_screen_trade_prisoners),
+     (try_end),
+   ]],
 #  [anyone, "ransom_broker_sell_prisoners_2", [], "You take more prisoners, bring them to me. I will pay well.", "close_window",[]],
   [anyone, "ransom_broker_sell_prisoners_2", [], "I will be staying here for a few days. Let me know if you need my services.", "close_window",[]],
 
@@ -20313,12 +20341,19 @@ I suppose there are plenty of bounty hunters around to get the job done . . .", 
   
   [anyone|plyr, "tavern_traveler_pretender_location_ask_money",
    [
-     (store_troop_gold, ":cur_gold", "trp_player"),
+     (call_script, "script_coop_my_troop"),
+     (store_troop_gold, ":cur_gold", reg0),
      (ge, ":cur_gold", 30),
    ], 
    "All right. Here is 30 denars.", "tavern_traveler_pretender_location_tell",
    [
-     (troop_remove_gold, "trp_player", 30),
+     (call_script, "script_coop_my_troop"),
+     (troop_remove_gold, reg0, 30),
+     (try_begin),
+       (this_or_next|eq, "$g_coop_in_local_visit", 1),
+       (game_in_multiplayer_mode),
+       (call_script, "script_coop_client_emit_action", coop_act_tavern_pay_traveller, "$g_talk_troop", "$current_town"),
+     (try_end),
    ]],
   
   [anyone|plyr, "tavern_traveler_pretender_location_ask_money", [], "Never mind.", "tavern_traveler_pretalk", []],
@@ -20367,11 +20402,18 @@ I suppose there are plenty of bounty hunters around to get the job done . . .", 
 
   [anyone|plyr, "tavern_traveler_companion_location_ask_money",
    [
-     (store_troop_gold, ":cur_gold", "trp_player"),
+     (call_script, "script_coop_my_troop"),
+     (store_troop_gold, ":cur_gold", reg0),
      (ge, ":cur_gold", 30),
      ], "All right. Here is 30 denars.", "tavern_traveler_companion_location_tell",
    [
-     (troop_remove_gold, "trp_player", 30),
+     (call_script, "script_coop_my_troop"),
+     (troop_remove_gold, reg0, 30),
+     (try_begin),
+       (this_or_next|eq, "$g_coop_in_local_visit", 1),
+       (game_in_multiplayer_mode),
+       (call_script, "script_coop_client_emit_action", coop_act_tavern_pay_traveller, "$g_talk_troop", "$current_town"),
+     (try_end),
      ]],
   
   [anyone|plyr, "tavern_traveler_companion_location_ask_money", [], "Never mind.", "tavern_traveler_pretalk", []],
@@ -22362,7 +22404,62 @@ I suppose there are plenty of bounty hunters around to get the job done . . .", 
   ]],
   
 
+  # Coop Guild Master alms & productive enterprise options (outbox-aware)
+  [anyone|plyr,"mayor_talk",[
+    (eq, "$g_coop_in_local_visit", 1),
+    (call_script, "script_coop_my_troop"),
+    (store_troop_gold, ":gold", reg0),
+    (ge, ":gold", 300),
+  ], "I wish to donate 300 denars to the poor of this town.", "coop_mayor_alms_done",[
+    (call_script, "script_coop_my_troop"),
+    (troop_remove_gold, reg0, 300),
+    (call_script, "script_coop_client_emit_action", coop_act_give_poor_money, "$current_town", 0),
+  ]],
+  [anyone,"coop_mayor_alms_done",[], "The poor of this town will remember your generosity, {sir/madam}.", "mayor_pretalk",[]],
+
+  [anyone|plyr,"mayor_talk",[
+    (eq, "$g_coop_in_local_visit", 1),
+    (is_between, "$current_town", towns_begin, towns_end),
+    (call_script, "script_coop_my_troop"),
+    (assign, ":mt", reg0),
+    (store_sub, ":tidx", "$current_town", towns_begin),
+    (store_add, ":eslot", slot_troop_coop_ent_base, ":tidx"),
+    (troop_slot_eq, ":mt", ":eslot", 0),
+  ], "I wish to establish a productive enterprise in this town.", "coop_mayor_ent_pick",[]],
+
+  [anyone,"coop_mayor_ent_pick",[], "What sort of workshop do you wish to open here? It will take seven days to prepare.", "coop_mayor_ent_menu",[]],
+  [anyone|plyr,"coop_mayor_ent_menu",[(call_script, "script_coop_my_troop"),(store_troop_gold, ":g", reg0),(ge, ":g", coop_ent_cost_mill)],"A mill (1,500 denars).","coop_mayor_ent_bought",[(call_script, "script_coop_my_troop"),(assign, ":mt", reg0),(troop_remove_gold, ":mt", coop_ent_cost_mill),(store_sub, ":tidx", "$current_town", towns_begin),(store_add, ":eslot", slot_troop_coop_ent_base, ":tidx"),(troop_set_slot, ":mt", ":eslot", -7),(call_script, "script_coop_client_emit_action", coop_act_buy_enterprise, "$current_town", coop_ent_cost_mill)]],
+  [anyone|plyr,"coop_mayor_ent_menu",[(call_script, "script_coop_my_troop"),(store_troop_gold, ":g", reg0),(ge, ":g", coop_ent_cost_brewery)],"A brewery (2,500 denars).","coop_mayor_ent_bought",[(call_script, "script_coop_my_troop"),(assign, ":mt", reg0),(troop_remove_gold, ":mt", coop_ent_cost_brewery),(store_sub, ":tidx", "$current_town", towns_begin),(store_add, ":eslot", slot_troop_coop_ent_base, ":tidx"),(troop_set_slot, ":mt", ":eslot", -7),(call_script, "script_coop_client_emit_action", coop_act_buy_enterprise, "$current_town", coop_ent_cost_brewery)]],
+  [anyone|plyr,"coop_mayor_ent_menu",[(call_script, "script_coop_my_troop"),(store_troop_gold, ":g", reg0),(ge, ":g", coop_ent_cost_ironworks)],"An ironworks (3,500 denars).","coop_mayor_ent_bought",[(call_script, "script_coop_my_troop"),(assign, ":mt", reg0),(troop_remove_gold, ":mt", coop_ent_cost_ironworks),(store_sub, ":tidx", "$current_town", towns_begin),(store_add, ":eslot", slot_troop_coop_ent_base, ":tidx"),(troop_set_slot, ":mt", ":eslot", -7),(call_script, "script_coop_client_emit_action", coop_act_buy_enterprise, "$current_town", coop_ent_cost_ironworks)]],
+  [anyone|plyr,"coop_mayor_ent_menu",[(call_script, "script_coop_my_troop"),(store_troop_gold, ":g", reg0),(ge, ":g", coop_ent_cost_oil_press)],"An oil press (4,500 denars).","coop_mayor_ent_bought",[(call_script, "script_coop_my_troop"),(assign, ":mt", reg0),(troop_remove_gold, ":mt", coop_ent_cost_oil_press),(store_sub, ":tidx", "$current_town", towns_begin),(store_add, ":eslot", slot_troop_coop_ent_base, ":tidx"),(troop_set_slot, ":mt", ":eslot", -7),(call_script, "script_coop_client_emit_action", coop_act_buy_enterprise, "$current_town", coop_ent_cost_oil_press)]],
+  [anyone|plyr,"coop_mayor_ent_menu",[(call_script, "script_coop_my_troop"),(store_troop_gold, ":g", reg0),(ge, ":g", coop_ent_cost_winery)],"A winery (5,000 denars).","coop_mayor_ent_bought",[(call_script, "script_coop_my_troop"),(assign, ":mt", reg0),(troop_remove_gold, ":mt", coop_ent_cost_winery),(store_sub, ":tidx", "$current_town", towns_begin),(store_add, ":eslot", slot_troop_coop_ent_base, ":tidx"),(troop_set_slot, ":mt", ":eslot", -7),(call_script, "script_coop_client_emit_action", coop_act_buy_enterprise, "$current_town", coop_ent_cost_winery)]],
+  [anyone|plyr,"coop_mayor_ent_menu",[(call_script, "script_coop_my_troop"),(store_troop_gold, ":g", reg0),(ge, ":g", coop_ent_cost_wool_weavery)],"A wool weavery (6,000 denars).","coop_mayor_ent_bought",[(call_script, "script_coop_my_troop"),(assign, ":mt", reg0),(troop_remove_gold, ":mt", coop_ent_cost_wool_weavery),(store_sub, ":tidx", "$current_town", towns_begin),(store_add, ":eslot", slot_troop_coop_ent_base, ":tidx"),(troop_set_slot, ":mt", ":eslot", -7),(call_script, "script_coop_client_emit_action", coop_act_buy_enterprise, "$current_town", coop_ent_cost_wool_weavery)]],
+  [anyone|plyr,"coop_mayor_ent_menu",[(call_script, "script_coop_my_troop"),(store_troop_gold, ":g", reg0),(ge, ":g", coop_ent_cost_tannery)],"A tannery (8,000 denars).","coop_mayor_ent_bought",[(call_script, "script_coop_my_troop"),(assign, ":mt", reg0),(troop_remove_gold, ":mt", coop_ent_cost_tannery),(store_sub, ":tidx", "$current_town", towns_begin),(store_add, ":eslot", slot_troop_coop_ent_base, ":tidx"),(troop_set_slot, ":mt", ":eslot", -7),(call_script, "script_coop_client_emit_action", coop_act_buy_enterprise, "$current_town", coop_ent_cost_tannery)]],
+  [anyone|plyr,"coop_mayor_ent_menu",[(call_script, "script_coop_my_troop"),(store_troop_gold, ":g", reg0),(ge, ":g", coop_ent_cost_dyeworks)],"A dyeworks (10,000 denars).","coop_mayor_ent_bought",[(call_script, "script_coop_my_troop"),(assign, ":mt", reg0),(troop_remove_gold, ":mt", coop_ent_cost_dyeworks),(store_sub, ":tidx", "$current_town", towns_begin),(store_add, ":eslot", slot_troop_coop_ent_base, ":tidx"),(troop_set_slot, ":mt", ":eslot", -7),(call_script, "script_coop_client_emit_action", coop_act_buy_enterprise, "$current_town", coop_ent_cost_dyeworks)]],
+  [anyone|plyr,"coop_mayor_ent_menu",[],"Actually, never mind.","mayor_pretalk",[]],
+  [anyone,"coop_mayor_ent_bought",[],"Very good. Your enterprise will begin turning profits in seven days.","mayor_pretalk",[]],
+
+  [anyone|plyr,"mayor_talk",[
+    (eq, "$g_coop_in_local_visit", 1),
+    (is_between, "$current_town", towns_begin, towns_end),
+    (call_script, "script_coop_my_troop"),
+    (assign, ":mt", reg0),
+    (store_sub, ":tidx", "$current_town", towns_begin),
+    (store_add, ":eslot", slot_troop_coop_ent_base, ":tidx"),
+    (troop_get_slot, ":ev", ":mt", ":eslot"),
+    (neq, ":ev", 0),
+  ], "I wish to liquidate and sell my enterprise here.", "coop_mayor_ent_sold",[
+    (call_script, "script_coop_my_troop"),
+    (assign, ":mt", reg0),
+    (store_sub, ":tidx", "$current_town", towns_begin),
+    (store_add, ":eslot", slot_troop_coop_ent_base, ":tidx"),
+    (troop_set_slot, ":mt", ":eslot", 0),
+    (call_script, "script_coop_client_emit_action", coop_act_sell_enterprise, "$current_town", 0),
+  ]],
+  [anyone,"coop_mayor_ent_sold",[],"Very well, I shall arrange the sale of your workshop and land.","mayor_pretalk",[]],
+
   [anyone|plyr,"mayor_talk",[  
+  (neq, "$g_coop_in_local_visit", 1),
   (item_slot_ge, "itm_velvet", slot_item_secondary_raw_material, "itm_raw_dyes"), #ie, the item information has been updated, to ensure savegame compatibility
   ], "I wish to buy land in this town for a productive enterprise", "mayor_investment_possible",[
   ]],
@@ -23703,6 +23800,15 @@ I suppose there are plenty of bounty hunters around to get the job done . . .", 
   [anyone|plyr,"village_elder_talk", [(ge, "$g_talk_troop_faction_relation", 0),(store_partner_quest,":elder_quest"),(lt,":elder_quest",0)],
    "Do you have any tasks I can help you with?", "village_elder_request_mission_ask",[]],
 
+  [anyone|plyr,"village_elder_talk", [
+      (eq, "$g_coop_in_local_visit", 1),
+      (party_slot_eq, "$current_town", slot_village_state, 0),
+      (neg|party_slot_ge, "$current_town", slot_village_infested_by_bandits, 1),
+  ], "Do you have any volunteers from this village who might join me?", "coop_elder_recruit_done",[
+      (call_script, "script_coop_client_emit_action", coop_act_village_recruit_elder, "$current_town", 0),
+  ]],
+  [anyone,"coop_elder_recruit_done",[], "I will gather whoever is willing to take up arms for you, {sir/madam}.", "village_elder_pretalk",[]],
+
   [anyone|plyr,"village_elder_talk", [(party_slot_eq, "$current_town", slot_village_state, 0),
                                       (neg|party_slot_ge, "$current_town", slot_village_infested_by_bandits, 1),],
    "I want to buy some supplies. I will pay with gold.", "village_elder_trade_begin",[]],
@@ -24077,7 +24183,28 @@ I suppose there are plenty of bounty hunters around to get the job done . . .", 
    "I am afraid we have no cattle left in the village {sir/madam}.", "village_elder_buy_cattle_2",[]],
 
 
+  [anyone|plyr,"village_elder_buy_cattle_2", [
+                                              (eq, "$g_coop_in_local_visit", 1),
+                                              (call_script, "script_coop_my_troop"),
+                                              (store_troop_gold, ":gold", reg0),
+                                              (ge, ":gold", 50),],
+   "One head of cattle (50 denars).", "village_elder_buy_cattle_complete",[
+                                              (call_script, "script_coop_my_troop"),
+                                              (troop_remove_gold, reg0, 50),
+                                              (call_script, "script_coop_client_emit_action", coop_act_buy_cattle, "$current_town", 1),
+                                                       ]],
+  [anyone|plyr,"village_elder_buy_cattle_2", [
+                                              (eq, "$g_coop_in_local_visit", 1),
+                                              (call_script, "script_coop_my_troop"),
+                                              (store_troop_gold, ":gold", reg0),
+                                              (ge, ":gold", 150),],
+   "Three heads of cattle (150 denars).", "village_elder_buy_cattle_complete",[
+                                              (call_script, "script_coop_my_troop"),
+                                              (troop_remove_gold, reg0, 150),
+                                              (call_script, "script_coop_client_emit_action", coop_act_buy_cattle, "$current_town", 3),
+                                                       ]],
   [anyone|plyr,"village_elder_buy_cattle_2", [(party_get_slot, ":num_cattle", "$g_encountered_party", slot_village_number_of_cattle),
+                                              (neq, "$g_coop_in_local_visit", 1),
                                               (ge, ":num_cattle", 1),
                                               (store_troop_gold, ":gold", "trp_player"),
                                               (ge, ":gold", "$temp"),],

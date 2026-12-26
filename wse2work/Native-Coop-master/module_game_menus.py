@@ -14987,6 +14987,8 @@ game_menus = [
       [
           (this_or_next|eq, "$g_coop_center_type", coop_center_type_town),
           (eq, "$g_coop_center_type", coop_center_type_village),
+          (neg|party_slot_eq, "$g_coop_center_party", slot_village_state, svs_looted),
+          (neg|party_slot_ge, "$g_coop_center_party", slot_village_infested_by_bandits, 1),
       ],
       "Recruit volunteers.",
       [
@@ -14998,11 +15000,76 @@ game_menus = [
       ("coop_center_village_trade",
       [
           (eq, "$g_coop_center_type", coop_center_type_village),
+          (neg|party_slot_eq, "$g_coop_center_party", slot_village_state, svs_looted),
+          (neg|party_slot_ge, "$g_coop_center_party", slot_village_infested_by_bandits, 1),
       ],
       "Buy supplies from the village elder.",
       [
           (multiplayer_send_2_int_to_server, multiplayer_event_multiplayer_campaign_client_events,
               multiplayer_event_multiplayer_campaign_request_trade, coop_merchant_type_village_elder),
+      ]),
+
+      ("coop_center_village_cattle",
+      [
+          (eq, "$g_coop_center_type", coop_center_type_village),
+          (neg|party_slot_eq, "$g_coop_center_party", slot_village_state, svs_looted),
+          (neg|party_slot_ge, "$g_coop_center_party", slot_village_infested_by_bandits, 1),
+      ],
+      "Buy cattle from the village (3 heads, 150 denars).",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_buy_cattle, "$g_coop_center_party", 3),
+      ]),
+
+      ("coop_center_village_raid",
+      [
+          (eq, "$g_coop_center_type", coop_center_type_village),
+          (party_slot_eq, "$g_coop_center_party", slot_village_state, svs_normal),
+      ],
+      "Take a hostile action (Loot and burn this village).",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_raid_village, "$g_coop_center_party", 0),
+          (multiplayer_send_int_to_server, multiplayer_event_multiplayer_campaign_client_events,
+              multiplayer_event_multiplayer_campaign_leave_center),
+          (assign, "$g_coop_center_party", 0),
+          (assign, "$g_coop_encounter_done", 1),
+          (change_screen_return),
+      ]),
+
+      ("coop_center_town_rest",
+      [
+          (eq, "$g_coop_center_type", coop_center_type_town),
+      ],
+      "Rest at the tavern rooms (20 denars).",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_rest_in_town, "$g_coop_center_party", 0),
+      ]),
+
+      ("coop_center_town_arena",
+      [
+          (eq, "$g_coop_center_type", coop_center_type_town),
+      ],
+      "Enter the arena for a melee practice fight.",
+      [
+          (store_random_in_range, ":ko_cnt", 3, 25),
+          (call_script, "script_coop_client_emit_action", coop_act_arena_reward, "$g_coop_center_party", ":ko_cnt"),
+          (display_message, "@You compete in the arena melee and earn prize silver."),
+      ]),
+
+      ("coop_center_town_tournament",
+      [
+          (eq, "$g_coop_center_type", coop_center_type_town),
+          (party_slot_ge, "$g_coop_center_party", slot_town_has_tournament, 1),
+      ],
+      "Join the feast tournament.",
+      [
+          (store_random_in_range, ":t_roll", 0, 100),
+          (try_begin),
+            (lt, ":t_roll", 55),
+            (call_script, "script_coop_client_emit_action", coop_act_tournament_reward, "$g_coop_center_party", 1),
+            (display_message, "@You fight valiantly and win the tournament!"),
+          (else_try),
+            (display_message, "@You are knocked out of the tournament."),
+          (try_end),
       ]),
 
       # --- Local SP center visit: use server-sent scene_id, launch immediately ---
@@ -15298,6 +15365,30 @@ game_menus = [
               multiplayer_event_multiplayer_campaign_request_trade, coop_merchant_type_goods),
       ]),
 
+      ("coop_trade_assess",
+      [],
+      "Assess the local prices.",
+      [
+          (assign, ":best_item", -1),
+          (assign, ":best_factor", 9999),
+          (try_for_range, ":itm", trade_goods_begin, trade_goods_end),
+            (call_script, "script_game_get_item_buy_price_factor", ":itm"),
+            (try_begin),
+              (lt, reg0, ":best_factor"),
+              (assign, ":best_factor", reg0),
+              (assign, ":best_item", ":itm"),
+            (try_end),
+          (try_end),
+          (try_begin),
+            (gt, ":best_item", 0),
+            (str_store_item_name, s1, ":best_item"),
+            (assign, reg1, ":best_factor"),
+            (display_message, "@Trade assessment: {s1} appears cheapest here (factor {reg1}%)."),
+          (else_try),
+            (display_message, "@You find no notable bargains at this market."),
+          (try_end),
+      ]),
+
       ("coop_trade_back",
       [],
       "Back.",
@@ -15383,6 +15474,30 @@ game_menus = [
         (store_and, ":forbidden", "$g_coop_center_access", coop_center_access_forbidden),
         (neq, ":forbidden", 0),
     ]) + [
+      ("coop_locked_sneak",
+      [
+          (store_and, ":forbidden", "$g_coop_center_access", coop_center_access_forbidden),
+          (neq, ":forbidden", 0),
+      ],
+      "Disguise yourself and try to sneak into the town.",
+      [
+          (call_script, "script_coop_my_troop"),
+          (store_attribute_level, ":agi", reg0, ca_agility),
+          (store_mul, ":chance", ":agi", 4),
+          (val_add, ":chance", 35),
+          (store_random_in_range, ":roll", 0, 100),
+          (try_begin),
+            (lt, ":roll", ":chance"),
+            (display_message, "@You slip past the guards in disguise!"),
+            (jump_to_menu, "mnu_coop_center_encounter"),
+          (else_try),
+            (display_message, "@The guards spot through your disguise! You barely escape."),
+            (assign, "$g_coop_center_party", 0),
+            (assign, "$g_coop_encounter_done", 1),
+            (change_screen_return),
+          (try_end),
+      ]),
+
       ("coop_locked_leave",
       [],
       "Leave.",

@@ -15794,6 +15794,8 @@ coop_scripts = [
             # Validate lock
             (try_begin),
                 (is_between, ":center_id", centers_begin, centers_end),
+                (neg|party_slot_eq, ":center_id", slot_village_state, svs_looted),
+                (neg|party_slot_ge, ":center_id", slot_village_infested_by_bandits, 1),
                 (party_get_slot, ":lock_player", ":center_id", slot_center_coop_lock_player),
                 (eq, ":lock_player", ":player_no"),
                 (try_begin),
