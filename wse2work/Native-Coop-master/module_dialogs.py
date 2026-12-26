@@ -5070,7 +5070,13 @@ dialogs = [
   [anyone, "lord_groom_wedding_complete", [
   ],
    "We are now husband and wife. Let the festivities commence!", "close_window",
-   []],   
+   [
+     (try_begin),
+       (this_or_next|eq, "$g_coop_in_local_visit", 1),
+       (game_in_multiplayer_mode),
+       (call_script, "script_coop_client_emit_action", coop_act_courtship_update, "$g_talk_troop", 999),
+     (try_end),
+   ]],   
 
    
 # KINGDOM LORD DUEL OUTCOMES
@@ -13391,7 +13397,13 @@ dialogs = [
   [anyone|plyr,"lord_give_oath_9", [],  "Finally, I will uphold your lawful claims and those of your legitimate heirs.", "lord_give_oath_10", []],
   [anyone|plyr,"lord_give_oath_9", [],  "{reg65?My lady:Sir}, I must have more time to consider this.", "lord_give_oath_give_up", []],
 
-  [anyone,"lord_give_oath_10", [],  "Very well. You have given me your solemn oath, {playername}. May you uphold it always, with proper courage and devotion.", "lord_give_oath_go_on_2", []],
+  [anyone,"lord_give_oath_10", [],  "Very well. You have given me your solemn oath, {playername}. May you uphold it always, with proper courage and devotion.", "lord_give_oath_go_on_2", [
+            (try_begin),
+              (this_or_next|eq, "$g_coop_in_local_visit", 1),
+              (game_in_multiplayer_mode),
+              (call_script, "script_coop_client_emit_action", coop_act_swear_fealty, "$g_talk_troop_faction", "$g_talk_troop"),
+            (try_end),
+      ]],
 
   [anyone,"lord_give_oath_go_on_2",
    [
@@ -14384,6 +14396,11 @@ Hand over my {reg19} denars, if you please, and end our business together.", "lo
      (store_current_day, ":cur_day"),
      (store_add, "$mercenary_service_next_renew_day", ":cur_day", 30),
      (call_script, "script_player_join_faction", "$g_talk_troop_faction"),
+     (try_begin),
+       (this_or_next|eq, "$g_coop_in_local_visit", 1),
+       (game_in_multiplayer_mode),
+       (call_script, "script_coop_client_emit_action", coop_act_join_merc, "$g_talk_troop_faction", "$g_talk_troop"),
+     (try_end),
      (str_store_faction_name, s9, "$g_talk_troop_faction"),]],
 
   [anyone,"lord_mercenary_service_accept_3", [], "Now, I suggest you prepare for a serious campaign.\
@@ -17067,6 +17084,11 @@ I suppose there are plenty of bounty hunters around to get the job done . . .", 
 	],
    "My lady, I would like to profess myself your most ardent admirer", "lady_profess_admiration",  
 	[
+	(try_begin),
+	  (this_or_next|eq, "$g_coop_in_local_visit", 1),
+	  (game_in_multiplayer_mode),
+	  (call_script, "script_coop_client_emit_action", coop_act_courtship_update, "$g_talk_troop", 10),
+	(try_end),
 	(call_script, "script_troop_get_romantic_chemistry_with_troop", "$g_talk_troop", "trp_player"),
 	(assign, ":reaction_change", reg0),
 	

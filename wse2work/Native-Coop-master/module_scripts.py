@@ -3296,6 +3296,18 @@ scripts = [
 
               (try_begin),
                 (neg|is_currently_night), #Don't fight at night
+                # Coop safety: detach any waiting coop player parties so background AI
+                # siege ticks never silently kill a player's troops without battle.
+                (try_begin),
+                  (multiplayer_is_server),
+                  (multiplayer_is_campaign),
+                  (party_get_num_attached_parties, ":natt_a", ":root_attacker_party"),
+                  (try_for_range_backwards, ":ia", 0, ":natt_a"),
+                    (party_get_attached_party_with_rank, ":ap_a", ":root_attacker_party", ":ia"),
+                    (is_between, ":ap_a", multiplayer_campaign_player_parties_begin, multiplayer_campaign_player_parties_end),
+                    (party_detach, ":ap_a"),
+                  (try_end),
+                (try_end),
                 (inflict_casualties_to_party_group, ":root_attacker_party", ":defender_strength", "p_temp_casualties"),
                 (party_collect_attachments_to_party, ":root_attacker_party", "p_collective_enemy"),
               (try_end),
@@ -3305,6 +3317,16 @@ scripts = [
               (try_begin),
                 (gt, ":new_attacker_strength", 0),
                 (neg|is_currently_night), #Don't fight at night
+                (try_begin),
+                  (multiplayer_is_server),
+                  (multiplayer_is_campaign),
+                  (party_get_num_attached_parties, ":natt_d", ":root_defender_party"),
+                  (try_for_range_backwards, ":id", 0, ":natt_d"),
+                    (party_get_attached_party_with_rank, ":ap_d", ":root_defender_party", ":id"),
+                    (is_between, ":ap_d", multiplayer_campaign_player_parties_begin, multiplayer_campaign_player_parties_end),
+                    (party_detach, ":ap_d"),
+                  (try_end),
+                (try_end),
                 (inflict_casualties_to_party_group, ":root_defender_party", ":attacker_strength", "p_temp_casualties"),
                 (party_collect_attachments_to_party, ":root_defender_party", "p_collective_ally"),
               (try_end),
@@ -25237,6 +25259,11 @@ scripts = [
 		(assign, ":war_event", logent_faction_declares_war_to_curb_power),
 	  (try_end),
 	  (call_script, "script_add_log_entry", ":war_event", ":kingdom_a", 0, 0, ":kingdom_b"),
+	  (try_begin),
+	    (multiplayer_is_server),
+	    (multiplayer_is_campaign),
+	    (call_script, "script_coop_broadcast_world_event", coop_world_ev_war, ":kingdom_a"),
+	  (try_end),
 	  
 	  
 	  
@@ -25586,6 +25613,11 @@ scripts = [
       (val_max, ":relation", 0),
       (set_relation, ":kingdom_a", ":kingdom_b", ":relation"),
       (call_script, "script_exchange_prisoners_between_factions", ":kingdom_a", ":kingdom_b"),
+      (try_begin),
+        (multiplayer_is_server),
+        (multiplayer_is_campaign),
+        (call_script, "script_coop_broadcast_world_event", coop_world_ev_peace, ":kingdom_a"),
+      (try_end),
 
       (try_begin),
         (eq, "$players_kingdom", ":kingdom_a"),

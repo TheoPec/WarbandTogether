@@ -15072,6 +15072,28 @@ game_menus = [
           (try_end),
       ]),
 
+      ("coop_center_claim_fief",
+      [
+          (party_slot_eq, "$g_coop_center_party", slot_center_coop_owner_troop, 0),
+          (store_faction_of_party, ":cfac", "$g_coop_center_party"),
+          (this_or_next|eq, ":cfac", "fac_player_faction"),
+          (eq, ":cfac", "fac_player_supporters_faction"),
+      ],
+      "Claim this fief as its lord.",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_claim_center, "$g_coop_center_party", 0),
+      ]),
+
+      ("coop_center_manage_fief",
+      [
+          (call_script, "script_coop_my_troop"),
+          (party_slot_eq, "$g_coop_center_party", slot_center_coop_owner_troop, reg0),
+      ],
+      "Manage this fief.",
+      [
+          (jump_to_menu, "mnu_coop_manage_fief"),
+      ]),
+
       # --- Local SP center visit: use server-sent scene_id, launch immediately ---
       ("coop_center_visit_town",
       [
@@ -15498,6 +15520,17 @@ game_menus = [
           (try_end),
       ]),
 
+      ("coop_locked_siege_prepare",
+      [
+          (store_and, ":forbidden", "$g_coop_center_access", coop_center_access_forbidden),
+          (neq, ":forbidden", 0),
+          (is_between, "$g_coop_center_party", walled_centers_begin, walled_centers_end),
+      ],
+      "Prepare siege equipment (build ladders / siege tower).",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_siege_prepare, "$g_coop_center_party", 0),
+      ]),
+
       ("coop_locked_leave",
       [],
       "Leave.",
@@ -15884,6 +15917,90 @@ game_menus = [
       "Continue.",
       [
           (change_screen_quit),
+      ]),
+    ]
+  ),
+
+  # --- Coop Fief Management (100% native Warband improvements menu) ---
+  ("coop_manage_fief", mnf_enable_hot_keys|mnf_scale_picture,
+    "You review the affairs of {s1}. Each improvement costs 3,000 denars.",
+    "none",
+    [
+        (str_store_party_name, s1, "$g_coop_center_party"),
+        (set_background_mesh, "mesh_pic_castle1"),
+    ],
+    [
+      ("coop_fief_manor",
+      [
+          (eq, "$g_coop_center_type", coop_center_type_village),
+          (party_slot_eq, "$g_coop_center_party", slot_center_has_manor, 0),
+      ],
+      "Build a Manor (3,000 denars).",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_build_improvement, "$g_coop_center_party", slot_center_has_manor),
+          (jump_to_menu, "mnu_coop_manage_fief"),
+      ]),
+
+      ("coop_fief_mill",
+      [
+          (eq, "$g_coop_center_type", coop_center_type_village),
+          (party_slot_eq, "$g_coop_center_party", slot_center_has_fish_pond, 0),
+      ],
+      "Build a Mill (3,000 denars).",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_build_improvement, "$g_coop_center_party", slot_center_has_fish_pond),
+          (jump_to_menu, "mnu_coop_manage_fief"),
+      ]),
+
+      ("coop_fief_watch_tower",
+      [
+          (eq, "$g_coop_center_type", coop_center_type_village),
+          (party_slot_eq, "$g_coop_center_party", slot_center_has_watch_tower, 0),
+      ],
+      "Build a Watch Tower (3,000 denars).",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_build_improvement, "$g_coop_center_party", slot_center_has_watch_tower),
+          (jump_to_menu, "mnu_coop_manage_fief"),
+      ]),
+
+      ("coop_fief_school",
+      [
+          (eq, "$g_coop_center_type", coop_center_type_village),
+          (party_slot_eq, "$g_coop_center_party", slot_center_has_school, 0),
+      ],
+      "Build a School (3,000 denars).",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_build_improvement, "$g_coop_center_party", slot_center_has_school),
+          (jump_to_menu, "mnu_coop_manage_fief"),
+      ]),
+
+      ("coop_fief_messenger",
+      [
+          (party_slot_eq, "$g_coop_center_party", slot_center_has_messenger_post, 0),
+      ],
+      "Build a Messenger Post (3,000 denars).",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_build_improvement, "$g_coop_center_party", slot_center_has_messenger_post),
+          (jump_to_menu, "mnu_coop_manage_fief"),
+      ]),
+
+      ("coop_fief_prison_tower",
+      [
+          (this_or_next|eq, "$g_coop_center_type", coop_center_type_town),
+          (eq, "$g_coop_center_type", coop_center_type_castle),
+          (party_slot_eq, "$g_coop_center_party", slot_center_has_prisoner_tower, 0),
+      ],
+      "Build a Prisoner Tower (3,000 denars).",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_build_improvement, "$g_coop_center_party", slot_center_has_prisoner_tower),
+          (jump_to_menu, "mnu_coop_manage_fief"),
+      ]),
+
+      ("coop_fief_back",
+      [],
+      "Back.",
+      [
+          (jump_to_menu, "mnu_coop_center_encounter"),
       ]),
     ]
   ),
