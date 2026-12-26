@@ -65,3 +65,18 @@ All UI additions strictly preserve **100% native Mount & Blade: Warband** menus 
 - Updated `mnu_reports`, `mnu_character_report`, and `mnu_party_size_report` to read the live MP player troop/party (`script_coop_my_troop`, `script_coop_my_party`, `script_coop_party_get_coop_companion_limit`, `slot_troop_coop_book_item`, owned fiefs & enterprises).
 - Made `module_info.py` honor `COOP_EXPORT_DIR` environment variable so builds work portably without hardcoding local paths.
 - Added `deploy_to_warband.ps1` one-command installer with automatic timestamped backups.
+
+## Wave 7 — Ongoing Battle Map Marker & 2-Camp Join + 3D Face-to-Face Map Encounters (PvP & AI Lords)
+- **Ongoing Battle Map Marker & Click-to-Join Either Camp**:
+  - Extended `ch125 ev 2` (`coop_ev_srv_party_set_extra_text`) with `coop_extra_text_in_battle = 5` (`@(In Battle)`) and added `coop_broadcast_party_extra_text` (broadcast on battle launch, cleared on battle apply/abort, pushed to rejoining players in `coop_parity_hydrate_push`).
+  - Updated `game_event_party_encounter` so clicking directly on an `(In Battle)` party opens native parchment menu `mnu_coop_ongoing_battle_encounter` (instead of silently bouncing), letting third-party players choose **either** Team 1 (Attacking/Allies) **or** Team 0 (Opposing side / Bandits / Defenders) or stay out.
+  - Upgraded `mnu_coop_join_battle` (the `B`-key chooser) to route through `mnu_coop_ongoing_battle_encounter` so `B`-key joiners can also pick either camp.
+- **Multi-Camp Battle Server Support (`Team 1` vs `Team 0` / `$attacker_team` vs `$defender_team`)**:
+  - Added per-slot shared side persistence dict `coop_battle_sides_{slot}.wsedict` (`coop_battle_sides_dict_name`, `coop_battle_clear_sides_dict`, `coop_battle_set_player_side`).
+  - Read chosen team during `coop_battle_player_hydrate`, sync client team via new `ch127` subtype `coop_event_return_player_team = 56`, spawn Team 0 / defender human players at Team 0 entry points (`32` field, `1`/`2` village, `2` lair, `15`/`23`/`16` siege), set `slot_agent_coop_spawn_party` per team for bot command support, and gate siege defender archer `agent_set_scripted_destination` on `agent_is_non_player`.
+  - Recorded `@battle_player_{i}_team` in `coop_copy_parties_to_file_mp`, awarded victory gold/XP (`+250g, +200xp`) to Team 0 human victors when `@battle_result == -1`, and guarded `coop_apply_battle_results` so player campaign parties are never deleted by `remove_party` after PvP battles (with `@char_pvp_wound_pct` wounds on offline defeat).
+- **3D Face-to-Face Map Encounters (Player-vs-Player & AI Lords)**:
+  - Clicking another player's party on the world map disengages both parties cleanly (so neither freezes the other) and opens `mnu_multiplayer_campaign_encounter` with native **"Approach and speak face to face."** (launching 3D outdoor `mt_conversation_encounter` on terrain-matched `scn_meeting_scene_*` via `script_coop_start_3d_map_conversation`), **"Prepare to fight! (Attack in Multiplayer Battle)"**, and **"Leave."**.
+  - Added native 3D player-to-player dialog tree at the top of `module_dialogs.py`: *Prepare to fight!* (`coop_act_pvp_challenge = 41` with `mnu_coop_pvp_defend_prompt` sent to the challenged commander on Team 0), *pledge sword and allegiance* (`coop_act_pledge_to_player = 43`), *gift 100 / 500 / 1,000 denars* (`coop_act_gift_gold_player = 42`), and peaceful farewell.
+  - Added **"Hail them and speak face to face."** for AI Lord encounters (`spt_kingdom_hero_party`) in `mnu_multiplayer_campaign_encounter`.
+  - Added new protocol extensions: `ch127` `coop_event_return_player_team = 56`, `slot_player_coop_meet_guard_party = 79`, `coop_act_*` `40..43`, `coop_parity_sync_*` `16..17`, `coop_extra_text_in_battle = 5`.

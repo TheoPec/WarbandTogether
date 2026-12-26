@@ -188,6 +188,84 @@ dialogs = [
                      (eq, 1, 0)],
    "{!}Warning: This line is never displayed. It is just for storing conversation variables.", "close_window", []],
 
+  # --- Wave 7: Native 3D face-to-face map conversation between two players ---
+  [anyone, "start", [
+      (eq, "$g_coop_in_local_visit", 1),
+      (is_between, "$g_talk_troop", multiplayer_campaign_player_troops_begin, multiplayer_campaign_player_troops_end),
+      (str_store_troop_name, s5, "$g_talk_troop"),
+  ], "Well met on the road! What brings your company before my banner?", "coop_player_talk", []],
+
+  [anyone|plyr, "coop_player_talk", [],
+   "Prepare to fight! Today our armies test their steel!", "coop_player_fight_confirm", []],
+
+  [anyone, "coop_player_fight_confirm", [],
+   "So be it! Form your ranks!", "close_window", [
+       (assign, "$g_coop_battle_requested", 1),
+       (call_script, "script_coop_client_emit_action", coop_act_pvp_challenge, "$g_encountered_party", 0),
+       (assign, "$g_leave_encounter", 1),
+   ]],
+
+  [anyone|plyr, "coop_player_talk", [],
+   "I pledge my sword and allegiance to your banner.", "coop_player_pledge_confirm", []],
+
+  [anyone, "coop_player_pledge_confirm", [],
+   "I accept your oath. Ride under our banner with honour!", "coop_player_talk_more", [
+       (call_script, "script_coop_client_emit_action", coop_act_pledge_to_player, "$g_talk_troop", 0),
+   ]],
+
+  [anyone|plyr, "coop_player_talk", [],
+   "Take some denars from my chest to supply your men.", "coop_player_gift_menu", []],
+
+  [anyone, "coop_player_gift_menu", [],
+   "How much silver can you spare?", "coop_player_gift_choice", []],
+
+  [anyone|plyr, "coop_player_gift_choice", [
+      (call_script, "script_coop_my_troop"),
+      (store_troop_gold, ":g", reg0),
+      (ge, ":g", 100),
+  ], "100 denars.", "coop_player_gift_thanks", [
+      (call_script, "script_coop_my_troop"),
+      (troop_remove_gold, reg0, 100),
+      (call_script, "script_coop_client_emit_action", coop_act_gift_gold_player, "$g_talk_troop", 100),
+  ]],
+
+  [anyone|plyr, "coop_player_gift_choice", [
+      (call_script, "script_coop_my_troop"),
+      (store_troop_gold, ":g", reg0),
+      (ge, ":g", 500),
+  ], "500 denars.", "coop_player_gift_thanks", [
+      (call_script, "script_coop_my_troop"),
+      (troop_remove_gold, reg0, 500),
+      (call_script, "script_coop_client_emit_action", coop_act_gift_gold_player, "$g_talk_troop", 500),
+  ]],
+
+  [anyone|plyr, "coop_player_gift_choice", [
+      (call_script, "script_coop_my_troop"),
+      (store_troop_gold, ":g", reg0),
+      (ge, ":g", 1000),
+  ], "1,000 denars.", "coop_player_gift_thanks", [
+      (call_script, "script_coop_my_troop"),
+      (troop_remove_gold, reg0, 1000),
+      (call_script, "script_coop_client_emit_action", coop_act_gift_gold_player, "$g_talk_troop", 1000),
+  ]],
+
+  [anyone|plyr, "coop_player_gift_choice", [],
+   "Never mind.", "coop_player_talk_more", []],
+
+  [anyone, "coop_player_gift_thanks", [],
+   "My men and I thank you for the silver.", "coop_player_talk_more", []],
+
+  [anyone, "coop_player_talk_more", [],
+   "Is there anything else between our companies?", "coop_player_talk", []],
+
+  [anyone|plyr, "coop_player_talk", [],
+   "Safe travels, friend. We ride on in peace.", "coop_player_farewell", []],
+
+  [anyone, "coop_player_farewell", [],
+   "May fortune favour your march.", "close_window", [
+       (assign, "$g_leave_encounter", 1),
+   ]],
+
   [anyone ,"member_chat", [
 					(store_conversation_troop, "$g_talk_troop"),
                     (try_begin),

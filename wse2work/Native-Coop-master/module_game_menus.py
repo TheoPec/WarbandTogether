@@ -14714,19 +14714,76 @@ game_menus = [
 
   (
     "multiplayer_campaign_encounter",mnf_enable_hot_keys|mnf_scale_picture,
-    "Your party encounters a hostile force! They have {reg11} troops.",
+    "{s10}",
     "none",
     [
-        (set_background_mesh, "mesh_pic_bandits"),
         (assign, reg11, "$g_encounter_enemy_count"),
+        (try_begin),
+          (gt, "$g_encountered_party", 0),
+          (is_between, "$g_encountered_party", multiplayer_campaign_player_parties_begin, multiplayer_campaign_player_parties_end),
+          (set_background_mesh, "mesh_pic_charge"),
+          (str_store_party_name, s1, "$g_encountered_party"),
+          (str_store_string, s10, "@You meet {s1} on the road ({reg11} troops in company)."),
+        (else_try),
+          (gt, "$g_encountered_party", 0),
+          (party_slot_eq, "$g_encountered_party", slot_party_type, spt_kingdom_hero_party),
+          (set_background_mesh, "mesh_pic_charge"),
+          (str_store_party_name, s1, "$g_encountered_party"),
+          (str_store_string, s10, "@You encounter {s1} ({reg11} troops)."),
+        (else_try),
+          (set_background_mesh, "mesh_pic_bandits"),
+          (str_store_string, s10, "@Your party encounters a hostile force! They have {reg11} troops."),
+        (try_end),
     ],
     [
+      # Player-to-player map encounter: 3D outdoor conversation + PvP battle
+      ("encounter_player_talk_3d",
+      [
+          (gt, "$g_encountered_party", 0),
+          (is_between, "$g_encountered_party", multiplayer_campaign_player_parties_begin, multiplayer_campaign_player_parties_end),
+      ],
+      "Approach and speak face to face.",
+      [
+          (store_sub, ":p_idx", "$g_encountered_party", multiplayer_campaign_player_parties_begin),
+          (store_add, ":target_troop", multiplayer_campaign_player_troops_begin, ":p_idx"),
+          (call_script, "script_coop_start_3d_map_conversation", "$g_encountered_party", ":target_troop"),
+      ]),
+
+      ("encounter_player_pvp_attack",
+      [
+          (gt, "$g_encountered_party", 0),
+          (is_between, "$g_encountered_party", multiplayer_campaign_player_parties_begin, multiplayer_campaign_player_parties_end),
+      ],
+      "Prepare to fight! (Attack in Multiplayer Battle)",
+      [
+          (assign, "$g_coop_encounter_done", 1),
+          (assign, "$g_coop_battle_requested", 1),
+          (call_script, "script_coop_client_emit_action", coop_act_pvp_challenge, "$g_encountered_party", 0),
+          (display_message, "@Challenging commander to battle..."),
+          (change_screen_return),
+      ]),
+
+      # AI Lord 3D face-to-face map conversation
+      ("encounter_lord_talk_3d",
+      [
+          (gt, "$g_encountered_party", 0),
+          (party_slot_eq, "$g_encountered_party", slot_party_type, spt_kingdom_hero_party),
+          (party_get_num_companion_stacks, ":ns", "$g_encountered_party"),
+          (gt, ":ns", 0),
+      ],
+      "Hail them and speak face to face.",
+      [
+          (party_stack_get_troop_id, ":lord_troop", "$g_encountered_party", 0),
+          (call_script, "script_coop_start_3d_map_conversation", "$g_encountered_party", ":lord_troop"),
+      ]),
+
       # One dedicated-battle entry only: a second "Charge the enemy!" option
       # used to send the same start_battle event WITHOUT arming
       # $g_coop_battle_requested, so the ev-10 reply landed in the
       # non-initiator arm -- no auto-connect, no initiator rights (retreat).
       ("encounter_attack_mp",
       [
+          (neg|is_between, "$g_encountered_party", multiplayer_campaign_player_parties_begin, multiplayer_campaign_player_parties_end),
       ],
       "Fight in Multiplayer Battle!",
       [
@@ -14742,6 +14799,7 @@ game_menus = [
       # --- Local SP battle: read party data directly, launch immediately ---
       ("encounter_fight_sp",
       [
+          (neg|is_between, "$g_encountered_party", multiplayer_campaign_player_parties_begin, multiplayer_campaign_player_parties_end),
       ],
       "Fight locally (Singleplayer).",
       [
@@ -14838,6 +14896,7 @@ game_menus = [
       [
           (gt, "$g_encountered_party", 0),
           (neg|party_slot_eq, "$g_encountered_party", slot_party_type, spt_cattle_herd),
+          (neg|is_between, "$g_encountered_party", multiplayer_campaign_player_parties_begin, multiplayer_campaign_player_parties_end),
       ],
       "Order your troops to attack without you.",
       [
@@ -14850,6 +14909,7 @@ game_menus = [
       [
           (gt, "$g_encountered_party", 0),
           (neg|party_slot_eq, "$g_encountered_party", slot_party_type, spt_cattle_herd),
+          (neg|is_between, "$g_encountered_party", multiplayer_campaign_player_parties_begin, multiplayer_campaign_player_parties_end),
       ],
       "Leave some troops behind to cover your retreat.",
       [
@@ -14862,6 +14922,7 @@ game_menus = [
       [
           (gt, "$g_encountered_party", 0),
           (neg|party_slot_eq, "$g_encountered_party", slot_party_type, spt_cattle_herd),
+          (neg|is_between, "$g_encountered_party", multiplayer_campaign_player_parties_begin, multiplayer_campaign_player_parties_end),
       ],
       "Surrender.",
       [
@@ -15753,56 +15814,40 @@ game_menus = [
       [(eq, "$coop_avail_valid_0", 1)],
       "Battle vs {s2} ({reg1} enemies)",
       [
-        (assign, reg10, "$coop_avail_port_0"),
-        (str_store_string, s58, "@{s59}:{reg10}"),
-        (display_message, "@Connecting to battle: {s59}:{reg10}"),
-        # Defer the actual connect to the game-loop simple trigger
-        # ($g_coop_battle_connect_pending) -- multiplayer_connect_to_server
-        # bounces to the MP menu if called straight from a menu consequence.
-        (assign, "$g_coop_battle_connect_pending", 1),
-        (change_screen_return),
+        (assign, "$g_coop_ongoing_slot", 0),
+        (assign, "$g_coop_ongoing_port", "$coop_avail_port_0"),
+        (assign, "$g_encountered_party", "$coop_avail_enemy_0"),
+        (jump_to_menu, "mnu_coop_ongoing_battle_encounter"),
       ]),
 
       ("coop_join_slot_1",
       [(eq, "$coop_avail_valid_1", 1)],
       "Battle vs {s3} ({reg2} enemies)",
       [
-        (assign, reg10, "$coop_avail_port_1"),
-        (str_store_string, s58, "@{s59}:{reg10}"),
-        (display_message, "@Connecting to battle: {s59}:{reg10}"),
-        # Defer the actual connect to the game-loop simple trigger
-        # ($g_coop_battle_connect_pending) -- multiplayer_connect_to_server
-        # bounces to the MP menu if called straight from a menu consequence.
-        (assign, "$g_coop_battle_connect_pending", 1),
-        (change_screen_return),
+        (assign, "$g_coop_ongoing_slot", 1),
+        (assign, "$g_coop_ongoing_port", "$coop_avail_port_1"),
+        (assign, "$g_encountered_party", "$coop_avail_enemy_1"),
+        (jump_to_menu, "mnu_coop_ongoing_battle_encounter"),
       ]),
 
       ("coop_join_slot_2",
       [(eq, "$coop_avail_valid_2", 1)],
       "Battle vs {s4} ({reg3} enemies)",
       [
-        (assign, reg10, "$coop_avail_port_2"),
-        (str_store_string, s58, "@{s59}:{reg10}"),
-        (display_message, "@Connecting to battle: {s59}:{reg10}"),
-        # Defer the actual connect to the game-loop simple trigger
-        # ($g_coop_battle_connect_pending) -- multiplayer_connect_to_server
-        # bounces to the MP menu if called straight from a menu consequence.
-        (assign, "$g_coop_battle_connect_pending", 1),
-        (change_screen_return),
+        (assign, "$g_coop_ongoing_slot", 2),
+        (assign, "$g_coop_ongoing_port", "$coop_avail_port_2"),
+        (assign, "$g_encountered_party", "$coop_avail_enemy_2"),
+        (jump_to_menu, "mnu_coop_ongoing_battle_encounter"),
       ]),
 
       ("coop_join_slot_3",
       [(eq, "$coop_avail_valid_3", 1)],
       "Battle vs {s5} ({reg4} enemies)",
       [
-        (assign, reg10, "$coop_avail_port_3"),
-        (str_store_string, s58, "@{s59}:{reg10}"),
-        (display_message, "@Connecting to battle: {s59}:{reg10}"),
-        # Defer the actual connect to the game-loop simple trigger
-        # ($g_coop_battle_connect_pending) -- multiplayer_connect_to_server
-        # bounces to the MP menu if called straight from a menu consequence.
-        (assign, "$g_coop_battle_connect_pending", 1),
-        (change_screen_return),
+        (assign, "$g_coop_ongoing_slot", 3),
+        (assign, "$g_coop_ongoing_port", "$coop_avail_port_3"),
+        (assign, "$g_encountered_party", "$coop_avail_enemy_3"),
+        (jump_to_menu, "mnu_coop_ongoing_battle_encounter"),
       ]),
 
       ("coop_join_battle_no",
@@ -16027,6 +16072,93 @@ game_menus = [
       "Back.",
       [
           (jump_to_menu, "mnu_coop_center_encounter"),
+      ]),
+    ]
+  ),
+
+  # --- Ongoing Battle Map Click & 2-Camp Chooser (100% native parchment menu) ---
+  ("coop_ongoing_battle_encounter", mnf_enable_hot_keys|mnf_scale_picture,
+    "A battle is raging here involving {s1} ({reg1} troops)!^^Which side will you join?",
+    "none",
+    [
+        (set_background_mesh, "mesh_pic_charge"),
+        (assign, reg1, 0),
+        (try_begin),
+          (gt, "$g_encountered_party", 0),
+          (party_is_active, "$g_encountered_party"),
+          (str_store_party_name, s1, "$g_encountered_party"),
+          (party_get_num_companions, reg1, "$g_encountered_party"),
+        (else_try),
+          (str_store_string, s1, "@the opposing force"),
+        (try_end),
+    ],
+    [
+      ("coop_ongoing_join_allies",
+      [],
+      "Join the attacking side (Allies)!",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_join_battle_side, "$g_coop_ongoing_slot", 1),
+          (assign, reg10, "$g_coop_ongoing_port"),
+          (str_store_string, s58, "@{s59}:{reg10}"),
+          (display_message, "@Joining battle (Allies): {s59}:{reg10}"),
+          (assign, "$g_coop_battle_connect_pending", 1),
+          (change_screen_return),
+      ]),
+
+      ("coop_ongoing_join_opponents",
+      [],
+      "Join {s1}'s side (Opponents)!",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_join_battle_side, "$g_coop_ongoing_slot", 0),
+          (assign, reg10, "$g_coop_ongoing_port"),
+          (str_store_string, s58, "@{s59}:{reg10}"),
+          (display_message, "@Joining battle (Opponents): {s59}:{reg10}"),
+          (assign, "$g_coop_battle_connect_pending", 1),
+          (change_screen_return),
+      ]),
+
+      ("coop_ongoing_stay_out",
+      [],
+      "Do not get involved.",
+      [
+          (multiplayer_send_int_to_server, multiplayer_event_multiplayer_campaign_client_events, multiplayer_event_multiplayer_campaign_leave_encounter),
+          (change_screen_return),
+      ]),
+    ]
+  ),
+
+  # --- PvP Defender Prompt (when another player attacks you on the map) ---
+  ("coop_pvp_defend_prompt", mnf_enable_hot_keys|mnf_scale_picture,
+    "{s1} has engaged your army in battle!^^Will you take command of your troops?",
+    "none",
+    [
+        (set_background_mesh, "mesh_pic_charge"),
+        (try_begin),
+          (gt, "$g_encountered_party", 0),
+          (party_is_active, "$g_encountered_party"),
+          (str_store_party_name, s1, "$g_encountered_party"),
+        (else_try),
+          (str_store_string, s1, "@Another commander"),
+        (try_end),
+    ],
+    [
+      ("coop_pvp_defend_join",
+      [],
+      "Take the field and command my army!",
+      [
+          (call_script, "script_coop_client_emit_action", coop_act_join_battle_side, "$g_coop_ongoing_slot", 0),
+          (assign, reg10, "$g_coop_ongoing_port"),
+          (str_store_string, s58, "@{s59}:{reg10}"),
+          (display_message, "@Joining battle to defend your army: {s59}:{reg10}"),
+          (assign, "$g_coop_battle_connect_pending", 1),
+          (change_screen_return),
+      ]),
+
+      ("coop_pvp_defend_skip",
+      [],
+      "Leave command to my captains.",
+      [
+          (change_screen_return),
       ]),
     ]
   ),

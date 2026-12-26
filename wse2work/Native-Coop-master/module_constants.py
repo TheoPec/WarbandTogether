@@ -2288,6 +2288,7 @@ coop_event_battle_retreat                         = 52
 coop_event_return_is_initiator                    = 53
 coop_event_identify                               = 54
 coop_event_return_to_campaign                     = 55  # ch127 server->client: battle over, auto-reconnect to the campaign server (ASI reads $g_coop_return_to_campaign)
+coop_event_return_player_team                     = 56  # ch127 server->client: assigned battle team (0 or 1)
 
 # Coop player slot -- which troop the player has selected for the battle
 # Slots 40-48 are used by invasion mode (ccoop); 49 is free
@@ -2502,6 +2503,7 @@ slot_player_coop_last_loot_imod       = 75
 slot_player_coop_defeated_lord        = 76
 slot_player_coop_siege_wait_safe      = 77
 slot_player_coop_camp_state           = 78
+slot_player_coop_meet_guard_party     = 79
 
 # ch49 ev 43 multiplexed campaign actions (coop_act_*)
 coop_act_sell_prisoners               = 1
@@ -2543,6 +2545,10 @@ coop_act_talk_caravan_cmd             = 36
 coop_act_enter_sneak                  = 37
 coop_act_request_reports              = 38
 coop_act_visit_town_prison            = 39
+coop_act_join_battle_side             = 40  # arg1 = slot, arg2 = team_no (0 or 1)
+coop_act_pvp_challenge                = 41  # arg1 = target_player_party, arg2 = 0
+coop_act_gift_gold_player             = 42  # arg1 = target_player_troop, arg2 = amount
+coop_act_pledge_to_player             = 43  # arg1 = target_player_troop, arg2 = 0
 
 # ch125 ev 67 multiplexed parity state kinds (coop_parity_sync_*)
 coop_parity_sync_honor                = 1
@@ -2560,6 +2566,11 @@ coop_parity_sync_lord_choice          = 12
 coop_parity_sync_camping              = 13
 coop_parity_sync_morale_info          = 14
 coop_parity_sync_message_feedback     = 15
+coop_parity_sync_ongoing_battle_menu  = 16  # val1 = slot, val2 = encountered_party
+coop_parity_sync_pvp_challenged       = 17  # val1 = slot, val2 = challenger_party
+
+# Map-party extra text state beyond native svs_* values
+coop_extra_text_in_battle             = 5
 
 # Native town enterprise product IDs & build costs
 coop_ent_cost_mill                    = 1500

@@ -43,10 +43,10 @@ Travel, fight bandits, loot, trade, recruit, pay wages, be captured and escape, 
 | Bandit lairs | Travel & world map | Planned | Bandit hideouts never appear on the map, so they can't be found or attacked. |
 | Map encounters | Travel & world map | Partly works | Every party you meet on the map is treated as hostile for now. |
 | Retreating, surrendering and sending troops in without you | Travel & world map | Planned | When an enemy attacks you on the map you can simply leave; there is no retreat with a rearguard, no surrender, and no sending your troops in without you. |
-| Talking to parties on the map | Travel & world map | Planned | You can't talk to parties you meet on the map: no bargaining with bandits, no demanding surrender, no chatting with lords, caravans or farmers. |
+| Talking to parties on the map | Travel & world map | In testing | Wave 7 adds 3D outdoor face-to-face map conversations (`mt_conversation_encounter`) with other players and AI lords, plus caravan/cattle map commands. |
 | The world moves on: lords, caravans, prosperity | Travel & world map | In testing |  |
 | Field battles | Combat | Works |  |
-| Joining a battle already under way | Combat | In testing | You cannot join a battle that two other armies are already fighting. |
+| Joining a battle already under way | Combat | In testing | Wave 7 adds the `(In Battle)` map marker, click-on-battle menu (`mnu_coop_ongoing_battle_encounter`), and `B`-key 2-camp chooser (join Team 1 Allies or Team 0 Opponents). |
 | Sending your troops in without you | Combat | In testing | You cannot order your troops to fight a battle without you. |
 | Troops fleeing a lost battle | Combat | Planned | Troops on a battle server never flee, however badly the battle goes. |
 | Enemy party held during a player's battle | Combat | In testing | While you fight a party, it keeps moving on the world map until the battle ends. |
@@ -164,7 +164,7 @@ Take contracts, follow marshal campaigns, swear fealty, receive a fief, do kingd
 | Marshals and kingdom campaigns | Politics & kingdoms | Planned | Kingdom campaigns run without you: marshals never call on players yet. |
 | Wars, peace and lord politics | Politics & kingdoms | Partly works | Wars and peace run for the whole world, but lords held in castle prisons never escape yet. |
 | News of wars, peace, sieges and raids | Reports & screens | In testing | You are not told about world events such as wars, sieges and raids. |
-| Battles between players of enemy kingdoms | Coop features | Planned | Players on opposite sides of a war cannot fight each other yet. |
+| Battles between players of enemy kingdoms | Coop features | In testing | Wave 7 adds PvP challenges from the map encounter and 3D player-to-player conversation (`coop_act_pvp_challenge`), defender prompt on Team 0, and player-party `remove_party` protection. |
 
 ## Lord
 
