@@ -911,5 +911,19 @@ script_coop_apply_server_cfg = 909
 script_coop_debug_list_infested = 910
 script_coop_ev_cli_debug_teleport = 911
 script_coop_ev_cli_debug_declare_war = 912
+script_coop_party_get_coop_companion_limit = 913
+script_coop_change_player_honor = 914
+script_coop_parity_hydrate_push = 915
+script_coop_update_player_map_icon = 916
+script_coop_parity_client_recv = 917
+script_coop_broadcast_world_event = 918
+script_coop_parity_hour_tick = 919
+script_coop_ev_cli_char_creation_town = 920
+script_coop_ev_cli_parity_action = 921
+script_coop_wound_non_hero_members = 922
+script_coop_client_emit_action = 923
+script_coop_grant_battle_loot_item = 924
+script_coop_battle_freeze_party = 925
+script_coop_battle_unfreeze_slot_parties = 926
 
 

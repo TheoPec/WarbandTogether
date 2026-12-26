@@ -78,6 +78,8 @@ def run_build() -> tuple[bool, str]:
         return False, f"Portable Python 2.7 not found at {PY27}"
     env = os.environ.copy()
     env["PATH"] = str(PY27.parent) + os.pathsep + env.get("PATH", "")
+    env["COOP_EXPORT_DIR"] = str(OUT_DIR).replace("\\", "/") + "/"
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     proc = subprocess.run(
         [str(PY27), "run_module_build.py"],
         cwd=str(MOD_DIR),

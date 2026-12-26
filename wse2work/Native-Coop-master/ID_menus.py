@@ -225,3 +225,4 @@ menu_coop_server_ip = 223
 menu_coop_steam_warning = 224
 menu_coop_join_battle = 225
 menu_coop_local_battle_debrief = 226
+menu_coop_manage_fief = 227
